@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Mock Interview Prototype</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            padding: 30px;
+        }
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        select, textarea, button {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px;
+            font-size: 16px;
+        }
+        textarea {
+            height: 120px;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        .result {
+            margin-top: 20px;
+            background: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .score {
+            font-size: 24px;
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .label {
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>AI Mock Interview</h1>
+
+    <label class="label">Select Job Role</label>
+    <select id="role">
+        <option value="">-- Select Role --</option>
+        <option value="Data Analyst">Data Analyst</option>
+        <option value="Software Engineer">Software Engineer</option>
+    </select>
+
+    <button onclick="generateQuestion()">Start Interview</button>
+
+    <div id="questionSection" style="display:none;">
+        <label class="label">Interview Question</label>
+        <p id="questionText"></p>
+
+        <label class="label">Your Answer</label>
+        <textarea id="answer"></textarea>
+
+        <button onclick="submitAnswer()">Submit Answer</button>
+    </div>
+
+    <div id="resultSection" class="result" style="display:none;">
+        <div class="score" id="finalScore"></div>
+        <p><b>Keyword Score:</b> <span id="keywordScore"></span></p>
+        <p><b>Semantic Similarity:</b> <span id="similarityScore"></span></p>
+        <p><b>Matched Keywords:</b> <span id="matchedKeywords"></span></p>
+        <p><b>Strengths:</b> <span id="positives"></span></p>
+        <p><b>Improvements:</b> <span id="negatives"></span></p>
+        <p><b>Suggestion:</b> <span id="suggestion"></span></p>
+        <p><b>Detected Skills:</b> <span id="detectedSkills"></span></p>
+        <p><b>Missing Skills:</b> <span id="missingSkills"></span></p>
+        <p><b>Learning Roadmap:</b></p>
+        <ul id="roadmap"></ul>
+    </div>
+</div>
+
+<script>
+const API_URL = "http://127.0.0.1:8000";
+
+async function generateQuestion() {
+    const role = document.getElementById("role").value;
+    if (!role) {
+        alert("Please select a role");
+        return;
+    }
+
+    const response = await fetch(`${API_URL}/generate-question`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ role })
+    });
+
+    const data = await response.json();
+    document.getElementById("questionText").innerText = data.question;
+    document.getElementById("questionSection").style.display = "block";
+    document.getElementById("resultSection").style.display = "none";
+}
+
+async function submitAnswer() {
+    const role = document.getElementById("role").value;
+    const answer = document.getElementById("answer").value;
+
+    if (!answer) {
+        alert("Please enter your answer");
+        return;
+    }
+
+    const response = await fetch(`${API_URL}/evaluate-answer`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ role, answer })
+    });
+
+    const data = await response.json();
+
+    document.getElementById("finalScore").innerText =
+        `Interview Score: ${data.interview_score}/100`;
+
+    document.getElementById("keywordScore").innerText =
+        `${data.keyword_score}`;
+
+    document.getElementById("similarityScore").innerText =
+        `${data.similarity_score}`;
+
+    document.getElementById("matchedKeywords").innerText =
+        data.matched_keywords.join(", ");
+
+    document.getElementById("positives").innerText =
+        data.explanation.positive.join(", ");
+
+    document.getElementById("negatives").innerText =
+        data.explanation.negative.join(", ");
+
+    document.getElementById("suggestion").innerText =
+        data.suggestion;
+
+    document.getElementById("detectedSkills").innerText =
+    data.detected_skills.join(", ");
+
+document.getElementById("missingSkills").innerText =
+    data.missing_skills.join(", ");
+
+const roadmapList = document.getElementById("roadmap");
+roadmapList.innerHTML = "";
+data.learning_roadmap.forEach(step => {
+    const li = document.createElement("li");
+    li.innerText = step;
+    roadmapList.appendChild(li);
+});
+
+
+    document.getElementById("resultSection").style.display = "block";
+}
+</script>
+
+</body>
+</html>

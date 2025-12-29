@@ -1,0 +1,14 @@
+{
+  "Data Analyst": {
+    "question": "Explain the difference between INNER JOIN and LEFT JOIN in SQL.",
+    "ideal_answer": "INNER JOIN returns only matching rows from both tables. LEFT JOIN returns all rows from the left table and matching rows from the right table, with NULLs for non-matching rows.",
+    "keywords": ["INNER JOIN", "LEFT JOIN", "matching rows", "NULL"],
+    "required_skills": ["SQL Joins", "Indexing", "Subqueries", "NULL Handling"]
+  },
+  "Software Engineer": {
+    "question": "What is the difference between an array and a linked list?",
+    "ideal_answer": "An array stores elements in contiguous memory locations allowing random access, whereas a linked list stores elements in nodes with pointers, allowing dynamic memory allocation.",
+    "keywords": ["array", "linked list", "contiguous", "dynamic", "memory"],
+    "required_skills": ["Data Structures", "Memory Management", "Pointers", "Time Complexity"]
+  }
+}
